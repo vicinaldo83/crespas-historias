@@ -1,0 +1,130 @@
+---
+import { getCollection } from "astro:content";
+import { withBase } from "../utils/paths";
+
+const planos = (await getCollection("planos-de-aulas")).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+---
+
+<section
+  class="section"
+  id="planos-de-aulas"
+  aria-labelledby="planos-title"
+  data-aulas-view
+>
+  <div class="container planos-container">
+    <div class="section-header">
+      <span class="eyebrow">Ensino de História</span>
+      <h2 class="section-title" id="planos-title">Planos de Aulas</h2>
+      <p class="section-lead">
+        Clique em um plano de aula para abrir os objetivos, a proposta
+        metodológica e os materiais completos.
+      </p>
+    </div>
+
+    <div class="planos-list">
+      {
+        planos.map((plano) => {
+          const slug = plano.id;
+          return (
+            <article class="plano-item">
+              <a
+                class="plano-card"
+                href={withBase(`aulas/${slug}/`)}
+                aria-label={`Abrir plano de aula: ${plano.data.title}`}
+              >
+                <div class="plano-content">
+                  <h3>{plano.data.title}</h3>
+                  <p class="plano-summary">{plano.data.summary}</p>
+                </div>
+
+                <span class="plano-cta" aria-hidden="true">
+                  Ver plano →
+                </span>
+              </a>
+            </article>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  #planos-title {
+    font-family: var(--font-display-alt2);
+  }
+
+  .planos-container {
+    max-width: 860px;
+  }
+
+  .planos-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  .plano-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.75rem;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-left: 4px solid var(--color-charcoal-blue);
+    border-radius: var(--radius-md);
+    padding: 1.5rem 1.75rem;
+    box-shadow: var(--shadow-sm);
+    transition:
+      transform 0.22s ease,
+      box-shadow 0.22s ease,
+      border-color 0.22s ease;
+  }
+
+  .plano-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--color-terracotta);
+    border-left-color: var(--color-terracotta);
+  }
+
+  .plano-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .plano-card h3 {
+    font-size: 1.22rem;
+    margin-bottom: 0.45rem;
+    color: var(--color-charcoal-blue);
+  }
+
+  .plano-summary {
+    color: var(--color-text-muted);
+    font-size: 0.95rem;
+    margin-bottom: 0;
+  }
+
+  .plano-cta {
+    flex-shrink: 0;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--color-terracotta);
+    transition: transform 0.2s ease;
+  }
+
+  .plano-card:hover .plano-cta {
+    transform: translateX(3px);
+  }
+
+  @media (max-width: 680px) {
+    .plano-card {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.9rem;
+      padding: 1.35rem;
+    }
+  }
+</style>

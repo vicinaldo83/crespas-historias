@@ -1,0 +1,21 @@
+---
+import { withBase } from "../utils/paths";
+
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-meta">
+      <p>
+        &copy; {currentYear} Silvia Regina Matos Pereira da Silva.
+      </p>
+      <p class="footer-institution">
+        Pesquisa de Mestrado em História — Universidade Estadual de Campinas (Unicamp) · História do Cabelo Afro
+      </p>
+    </div>
+
+    <a class="back-to-top" href={withBase("#home")}>Voltar ao topo ↑</a>
+  </div>
+</footer>
+

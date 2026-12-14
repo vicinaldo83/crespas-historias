@@ -1,0 +1,577 @@
+---
+import { ClientRouter } from "astro:transitions";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import PageLoader from "../components/PageLoader.astro";
+import { withBase } from "../utils/paths";
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+  enableScrollSnap?: boolean;
+}
+
+const {
+  title = "História do Cabelo Afro | Silvia Regina Matos Pereira da Silva",
+  description = "Site de apresentação da pesquisa de mestrado em História (Unicamp) de Silvia Regina Matos Pereira da Silva sobre História do Cabelo Afro.",
+  enableScrollSnap = false,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="pt-BR" class:list={[{ "snap-page": enableScrollSnap }]}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#faf7f2" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={withBase("favicon.svg")} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bungee+Shade&family=Chivo:ital,wght@0,400;0,500;0,600;1,400&family=Geostar&family=Merriweather+Sans:wght@300;400;500;600;700&family=Michroma&family=Monoton&family=Special+Elite&family=Rajdhani:wght@300;400;500&family=Syncopate:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>{title}</title>
+    <ClientRouter />
+  </head>
+  <body>
+    <PageLoader />
+    <div
+      id="page-transition-curtain"
+      class="page-transition-curtain"
+      aria-hidden="true"
+      transition:persist="page-transition-curtain"
+    ></div>
+
+    <a class="skip-link" href="#conteudo">
+      Pular para o conteúdo principal
+    </a>
+
+    <Header />
+
+    <main id="conteudo">
+      <slot />
+    </main>
+
+    <Footer />
+
+    <script>
+      declare global {
+        interface Window {
+          __snapWheelHandler?: (event: WheelEvent) => void;
+          __snapAnchorHandler?: (event: MouseEvent) => void;
+          __snapAnimFrame?: number;
+        }
+      }
+
+      if (window.__snapWheelHandler) {
+        window.removeEventListener("wheel", window.__snapWheelHandler);
+      }
+      if (window.__snapAnchorHandler) {
+        document.removeEventListener("click", window.__snapAnchorHandler);
+      }
+      if (window.__snapAnimFrame) {
+        window.cancelAnimationFrame(window.__snapAnimFrame);
+      }
+
+      let isSnapping = false;
+      let unlockTimer: number | undefined;
+
+      const easeInOutCubic = (t: number) =>
+        t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+      const smoothScrollTo = (targetY: number) => {
+        const startY = window.scrollY;
+        const distance = targetY - startY;
+
+        if (Math.abs(distance) < 2) return;
+
+        if (window.__snapAnimFrame) {
+          window.cancelAnimationFrame(window.__snapAnimFrame);
+        }
+
+        const duration = Math.min(
+          900,
+          Math.max(460, Math.abs(distance) * 0.95),
+        );
+        const startTime = performance.now();
+
+        isSnapping = true;
+        window.clearTimeout(unlockTimer);
+
+        const step = (now: number) => {
+          const elapsed = now - startTime;
+          const progress = Math.min(1, elapsed / duration);
+          const eased = easeInOutCubic(progress);
+
+          window.scrollTo({
+            top: startY + distance * eased,
+            behavior: "instant" as ScrollBehavior,
+          });
+
+          if (progress < 1) {
+            window.__snapAnimFrame = window.requestAnimationFrame(step);
+          } else {
+            window.__snapAnimFrame = undefined;
+            // Pequena pausa após assentar para absorver inércia restante do scroll
+            unlockTimer = window.setTimeout(() => {
+              isSnapping = false;
+            }, 140);
+          }
+        };
+
+        window.__snapAnimFrame = window.requestAnimationFrame(step);
+      };
+
+      const getHeaderHeight = () => {
+        const header = document.querySelector<HTMLElement>(".site-header");
+        return header ? header.offsetHeight : 0;
+      };
+
+      const getSnapPoints = () => {
+        const headerHeight = getHeaderHeight();
+        const sections = Array.from(
+          document.querySelectorAll<HTMLElement>("main > .section"),
+        );
+        const maxScroll = Math.max(
+          0,
+          document.documentElement.scrollHeight - window.innerHeight,
+        );
+
+        const points = sections.map((section) => {
+          const absoluteTop =
+            section.getBoundingClientRect().top + window.scrollY;
+          return Math.max(
+            0,
+            Math.min(maxScroll, Math.round(absoluteTop - headerHeight)),
+          );
+        });
+
+        if (points.length && maxScroll - points[points.length - 1] > 16) {
+          points.push(Math.round(maxScroll));
+        }
+
+        return { sections, points, headerHeight };
+      };
+
+      const handleWheel = (event: WheelEvent) => {
+        if (!document.documentElement.classList.contains("snap-page")) return;
+        if (window.innerWidth <= 768) return;
+        if (event.ctrlKey || event.deltaY === 0) return;
+
+        // Normaliza deltaY entre navegadores (Firefox usa linhas via deltaMode = 1)
+        const deltaPixels =
+          event.deltaMode === 1
+            ? event.deltaY * 32
+            : event.deltaMode === 2
+              ? event.deltaY * window.innerHeight
+              : event.deltaY;
+
+        if (Math.abs(deltaPixels) < 4) return;
+
+        if (isSnapping) {
+          event.preventDefault();
+          return;
+        }
+
+        const { sections, points, headerHeight } = getSnapPoints();
+        if (points.length < 2) return;
+
+        const direction = deltaPixels > 0 ? 1 : -1;
+        const currentY = Math.round(window.scrollY);
+        const visibleHeight = window.innerHeight - headerHeight;
+
+        // Se a seção atual for realmente mais alta que a tela, permite rolar dentro dela antes de saltar
+        const activeSection = sections.find((section) => {
+          const rect = section.getBoundingClientRect();
+          return (
+            rect.top <= headerHeight + 24 && rect.bottom > headerHeight + 24
+          );
+        });
+
+        if (activeSection && activeSection.offsetHeight > visibleHeight + 48) {
+          const rect = activeSection.getBoundingClientRect();
+          if (direction > 0 && rect.bottom > window.innerHeight + 24) return;
+          if (direction < 0 && rect.top < headerHeight - 24) return;
+        }
+
+        const targetY =
+          direction > 0
+            ? points.find((point) => point > currentY + 12)
+            : [...points].reverse().find((point) => point < currentY - 12);
+
+        if (targetY === undefined) return;
+
+        event.preventDefault();
+        smoothScrollTo(targetY);
+      };
+
+      // Aplica a mesma curva suave ao clicar em âncoras da página inicial (ex.: "Explorar", "Sobre", "Home")
+      const handleAnchorClick = (event: MouseEvent) => {
+        if (!document.documentElement.classList.contains("snap-page")) return;
+        const target = event.target as HTMLElement | null;
+        const link = target?.closest<HTMLAnchorElement>("a[href*='#']");
+        if (!link) return;
+
+        const url = new URL(link.href, window.location.href);
+        if (url.pathname !== window.location.pathname || !url.hash) return;
+
+        const dest = document.querySelector<HTMLElement>(url.hash);
+        if (!dest) return;
+
+        event.preventDefault();
+        const headerHeight = getHeaderHeight();
+        const maxScroll = Math.max(
+          0,
+          document.documentElement.scrollHeight - window.innerHeight,
+        );
+        const destY = Math.max(
+          0,
+          Math.min(
+            maxScroll,
+            Math.round(
+              dest.getBoundingClientRect().top + window.scrollY - headerHeight,
+            ),
+          ),
+        );
+        history.pushState(null, "", url.hash);
+        smoothScrollTo(destY);
+      };
+
+      window.__snapWheelHandler = handleWheel;
+      window.__snapAnchorHandler = handleAnchorClick;
+      window.addEventListener("wheel", handleWheel, { passive: false });
+      document.addEventListener("click", handleAnchorClick);
+    </script>
+
+    <script>
+      declare global {
+        interface Window {
+          __pageTransPrepHandler?: (event: any) => void;
+          __pageTransBeforeSwapHandler?: (event: any) => void;
+          __pageTransAfterSwapHandler?: () => void;
+        }
+      }
+
+      // Limpa handlers antigos no hot-reload do astro dev
+      for (const [ev, key] of [
+        ["astro:before-preparation", "__pageTransPrepHandler"],
+        ["astro:before-swap", "__pageTransBeforeSwapHandler"],
+        ["astro:after-swap", "__pageTransAfterSwapHandler"],
+      ] as const) {
+        const prev = window[key];
+        if (prev) document.removeEventListener(ev, prev);
+      }
+
+      type TransitionMode =
+        | "aulas-forward"
+        | "aulas-back"
+        | "galeria-expand"
+        | "galeria-collapse"
+        | "fade"
+        | null;
+
+      let pendingMode: TransitionMode = null;
+      let pendingGaleriaSlug: string | null = null;
+      let pendingGaleriaRect: DOMRect | null = null;
+
+      const cleanPath = (url: URL) => url.pathname.replace(/\/+$/, "") || "/";
+      const isAulasList = (url: URL) => /\/aulas$/i.test(cleanPath(url));
+      const isAulaDetail = (url: URL) => /\/aulas\/[^/]+$/i.test(cleanPath(url));
+      const isGaleriaList = (url: URL) => /\/galeria$/i.test(cleanPath(url));
+      const getGaleriaSlug = (url: URL) => {
+        const match = cleanPath(url).match(/\/galeria\/([^/]+)$/i);
+        return match ? decodeURIComponent(match[1]) : null;
+      };
+
+      const resolveTransitionMode = (from: URL, to: URL): TransitionMode => {
+        if (cleanPath(from) === cleanPath(to)) return null;
+
+        if (isAulasList(from) && isAulaDetail(to)) return "aulas-forward";
+        if (isAulaDetail(from) && isAulasList(to)) return "aulas-back";
+
+        if (isGaleriaList(from) && getGaleriaSlug(to)) return "galeria-expand";
+        if (getGaleriaSlug(from) && isGaleriaList(to)) return "galeria-collapse";
+
+        // Fade suave entre todas as outras páginas (ex.: Home ↔ Galeria, Home ↔ Aulas)
+        return "fade";
+      };
+
+      const getTransitionTarget = (doc: Document, mode: TransitionMode) => {
+        if (mode === "aulas-forward" || mode === "aulas-back") {
+          return doc.querySelector<HTMLElement>("[data-aulas-view]");
+        }
+        return doc.querySelector<HTMLElement>("main#conteudo");
+      };
+
+      const findGaleriaBox = (doc: Document, slug: string) =>
+        Array.from(doc.querySelectorAll<HTMLElement>("[data-galeria-img]")).find(
+          (el) => el.dataset.galeriaImg === slug,
+        ) || null;
+
+      const handlePagePrep = (event: any) => {
+        const from: URL | undefined = event.from;
+        const to: URL | undefined = event.to;
+        if (!from || !to) return;
+
+        pendingMode = resolveTransitionMode(from, to);
+        pendingGaleriaSlug = null;
+        pendingGaleriaRect = null;
+
+        if (!pendingMode) {
+          delete document.documentElement.dataset.pageTransition;
+          return;
+        }
+
+        const mode = pendingMode;
+        document.documentElement.dataset.pageTransition = mode;
+
+        // Expansão / retorno FLIP da foto na galeria (sem fade-in da tela nem piscar de letras)
+        if (mode === "galeria-expand" || mode === "galeria-collapse") {
+          const slug =
+            mode === "galeria-expand"
+              ? getGaleriaSlug(to)
+              : getGaleriaSlug(from);
+          if (slug) {
+            const sourceBox = findGaleriaBox(document, slug);
+            if (sourceBox) {
+              pendingGaleriaSlug = slug;
+              pendingGaleriaRect = sourceBox.getBoundingClientRect();
+            }
+          }
+          return;
+        }
+
+        const originalLoader = event.loader;
+        event.loader = async () => {
+          if (mode === "fade") {
+            const curtain = document.getElementById("page-transition-curtain");
+            const curtainIn = curtain
+              ? curtain
+                  .animate([{ opacity: 0 }, { opacity: 1 }], {
+                    duration: 360,
+                    easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+                    fill: "forwards",
+                  })
+                  .finished.catch(() => {})
+              : Promise.resolve();
+
+            await Promise.all([originalLoader(), curtainIn]);
+            return;
+          }
+
+          const currentEl = getTransitionTarget(document, mode);
+          const exitKeyframes: Keyframe[] = [
+            { opacity: 1, transform: "translateX(0)" },
+            {
+              opacity: 0,
+              transform: `translateX(${mode === "aulas-forward" ? "-22%" : "22%"})`,
+            },
+          ];
+
+          const exitPromise = currentEl
+            ? currentEl
+                .animate(exitKeyframes, {
+                  duration: 240,
+                  easing: "cubic-bezier(0.4, 0, 1, 1)",
+                  fill: "forwards",
+                })
+                .finished.catch(() => {})
+            : Promise.resolve();
+
+          await Promise.all([originalLoader(), exitPromise]);
+        };
+      };
+
+      const handlePageBeforeSwap = (event: any) => {
+        const newDoc: Document | undefined = event.newDocument;
+        if (!newDoc) return;
+
+        if (!pendingMode) {
+          delete newDoc.documentElement.dataset.pageTransition;
+          return;
+        }
+
+        newDoc.documentElement.dataset.pageTransition = pendingMode;
+
+        if (pendingMode === "galeria-expand") {
+          newDoc
+            .querySelectorAll<HTMLElement>("[data-galeria-reveal]")
+            .forEach((el) => {
+              el.style.opacity = "0";
+            });
+          return;
+        }
+
+        if (pendingMode === "galeria-collapse" || pendingMode === "fade") {
+          return;
+        }
+
+        const incomingEl = getTransitionTarget(newDoc, pendingMode);
+        if (incomingEl) {
+          incomingEl.style.opacity = "0";
+        }
+      };
+
+      const handlePageAfterSwap = () => {
+        if (!pendingMode) return;
+
+        const mode = pendingMode;
+        const slug = pendingGaleriaSlug;
+        const firstRect = pendingGaleriaRect;
+        pendingMode = null;
+        pendingGaleriaSlug = null;
+        pendingGaleriaRect = null;
+
+        // Animação FLIP suave da foto da galeria
+        if (mode === "galeria-expand" || mode === "galeria-collapse") {
+          const reveals = Array.from(
+            document.querySelectorAll<HTMLElement>("[data-galeria-reveal]"),
+          );
+
+          const targetBox = slug ? findGaleriaBox(document, slug) : null;
+
+          if (targetBox && firstRect && firstRect.width > 0 && firstRect.height > 0) {
+            // Ao voltar pra galeria, garante que o card correspondente esteja visível antes de medir
+            if (mode === "galeria-collapse") {
+              const checkRect = targetBox.getBoundingClientRect();
+              if (checkRect.bottom < 0 || checkRect.top > window.innerHeight) {
+                targetBox.scrollIntoView({
+                  block: "center",
+                  behavior: "instant" as ScrollBehavior,
+                });
+              }
+            }
+
+            const lastRect = targetBox.getBoundingClientRect();
+            if (lastRect.width > 0 && lastRect.height > 0) {
+              const dx = firstRect.left - lastRect.left;
+              const dy = firstRect.top - lastRect.top;
+              const sx = firstRect.width / lastRect.width;
+              const sy = firstRect.height / lastRect.height;
+
+              targetBox.style.transformOrigin = "top left";
+              targetBox.style.position = "relative";
+              targetBox.style.zIndex = "20";
+
+              const imgAnim = targetBox.animate(
+                [
+                  { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})` },
+                  { transform: "translate(0, 0) scale(1, 1)" },
+                ],
+                {
+                  duration: 440,
+                  easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                  fill: "both",
+                },
+              );
+
+              imgAnim.finished
+                .catch(() => {})
+                .finally(() => {
+                  imgAnim.cancel();
+                  targetBox.style.transformOrigin = "";
+                  targetBox.style.position = "";
+                  targetBox.style.zIndex = "";
+                  delete document.documentElement.dataset.pageTransition;
+                });
+            } else {
+              delete document.documentElement.dataset.pageTransition;
+            }
+          } else {
+            delete document.documentElement.dataset.pageTransition;
+          }
+
+          if (mode === "galeria-expand" && reveals.length) {
+            reveals.forEach((el) => {
+              el.style.opacity = "";
+              const textAnim = el.animate(
+                [
+                  { opacity: 0, transform: "translateY(10px)" },
+                  { opacity: 1, transform: "translateY(0)" },
+                ],
+                {
+                  duration: 320,
+                  delay: 90,
+                  easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                  fill: "both",
+                },
+              );
+              textAnim.finished
+                .catch(() => {})
+                .finally(() => textAnim.cancel());
+            });
+          }
+
+          return;
+        }
+
+        if (mode === "fade") {
+          const curtain = document.getElementById("page-transition-curtain");
+          if (!curtain) {
+            delete document.documentElement.dataset.pageTransition;
+            return;
+          }
+
+          curtain.getAnimations().forEach((a) => a.cancel());
+          const curtainOut = curtain.animate([{ opacity: 1 }, { opacity: 0 }], {
+            duration: 320,
+            delay: 260,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            fill: "both",
+          });
+
+          curtainOut.finished
+            .catch(() => {})
+            .finally(() => {
+              curtainOut.cancel();
+              delete document.documentElement.dataset.pageTransition;
+            });
+          return;
+        }
+
+        const incomingEl = getTransitionTarget(document, mode);
+        if (!incomingEl) {
+          delete document.documentElement.dataset.pageTransition;
+          return;
+        }
+
+        incomingEl.style.opacity = "";
+
+        const enterKeyframes: Keyframe[] = [
+          {
+            opacity: 0,
+            transform: `translateX(${mode === "aulas-forward" ? "22%" : "-22%"})`,
+          },
+          { opacity: 1, transform: "translateX(0)" },
+        ];
+
+        const anim = incomingEl.animate(enterKeyframes, {
+          duration: 360,
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+          fill: "both",
+        });
+
+        anim.finished
+          .catch(() => {})
+          .finally(() => {
+            anim.cancel();
+            delete document.documentElement.dataset.pageTransition;
+          });
+      };
+
+      window.__pageTransPrepHandler = handlePagePrep;
+      window.__pageTransBeforeSwapHandler = handlePageBeforeSwap;
+      window.__pageTransAfterSwapHandler = handlePageAfterSwap;
+
+      document.addEventListener("astro:before-preparation", handlePagePrep);
+      document.addEventListener("astro:before-swap", handlePageBeforeSwap);
+      document.addEventListener("astro:after-swap", handlePageAfterSwap);
+    </script>
+  </body>
+</html>

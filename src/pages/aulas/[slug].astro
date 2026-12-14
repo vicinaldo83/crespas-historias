@@ -1,0 +1,172 @@
+---
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { withBase } from "../../utils/paths";
+
+export async function getStaticPaths() {
+  const planos = await getCollection("planos-de-aulas");
+  return planos.map((plano) => ({
+    params: { slug: plano.id },
+    props: { plano },
+  }));
+}
+
+const { plano } = Astro.props;
+const { Content } = await render(plano);
+---
+
+<BaseLayout
+  title={`${plano.data.title} | Planos de Aulas — História do Cabelo Afro`}
+  description={plano.data.summary}
+>
+  <article class="detail-page section" data-aulas-view>
+    <div class="container detail-container">
+      <a class="back-link" href={withBase("aulas/")}>
+        ← Voltar para planos de aulas
+      </a>
+
+      <header class="detail-header">
+        <span class="eyebrow">
+          {plano.data.targetAudience} · {plano.data.duration}
+        </span>
+
+        <h1>{plano.data.title}</h1>
+
+        <p class="detail-summary">{plano.data.summary}</p>
+      </header>
+
+      <section class="detail-objectives" aria-labelledby="objetivos-heading">
+        <h2 id="objetivos-heading">Objetivos de aprendizagem</h2>
+        <ul>
+          {plano.data.objectives.map((objective) => <li>{objective}</li>)}
+        </ul>
+      </section>
+
+      <div class="detail-body">
+        <Content />
+      </div>
+
+      {
+        plano.data.materialUrl && (
+          <div class="detail-actions">
+            <a
+              class="btn btn-primary"
+              href={plano.data.materialUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Acessar material completo →
+            </a>
+          </div>
+        )
+      }
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .detail-container {
+    max-width: 760px;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+    margin-bottom: 2rem;
+    transition: color 0.2s ease;
+  }
+
+  .back-link:hover {
+    color: var(--color-terracotta);
+    text-decoration: underline;
+  }
+
+  .detail-header {
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .detail-header h1 {
+    font-size: clamp(2rem, 4.2vw, 2.9rem);
+    margin-bottom: 0.9rem;
+    color: var(--color-charcoal-blue);
+  }
+
+  .detail-summary {
+    font-family: var(--font-subtitle);
+    font-size: 1.12rem;
+    line-height: 1.6;
+    color: var(--color-text-muted);
+    margin-bottom: 0;
+  }
+
+  .detail-objectives {
+    margin-top: 2.25rem;
+  }
+
+  .detail-objectives h2 {
+    font-family: var(--font-subtitle);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-terracotta);
+    margin-bottom: 0.9rem;
+  }
+
+  .detail-objectives ul {
+    margin: 0;
+    padding-left: 1.25rem;
+    display: grid;
+    gap: 0.55rem;
+    color: var(--color-text);
+    font-size: 1rem;
+  }
+
+  .detail-body {
+    margin-top: 2.25rem;
+    font-size: 1.03rem;
+    line-height: 1.8;
+    color: var(--color-text);
+  }
+
+  .detail-body :global(h2),
+  .detail-body :global(h3) {
+    margin-top: 2rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .detail-body :global(p) {
+    color: var(--color-text-muted);
+    margin-bottom: 1.25rem;
+  }
+
+  .detail-body :global(ul),
+  .detail-body :global(ol) {
+    color: var(--color-text-muted);
+    padding-left: 1.35rem;
+    margin-bottom: 1.35rem;
+  }
+
+  .detail-body :global(li) {
+    margin-bottom: 0.45rem;
+  }
+
+  .detail-body :global(blockquote) {
+    margin: 1.5rem 0;
+    padding-left: 1.25rem;
+    border-left: 3px solid var(--color-terracotta);
+    color: var(--color-text);
+    font-style: italic;
+  }
+
+  .detail-actions {
+    margin-top: 2.5rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--color-border);
+  }
+</style>

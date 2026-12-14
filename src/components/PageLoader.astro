@@ -1,0 +1,242 @@
+<div
+  id="page-loader"
+  class="page-loader"
+  role="status"
+  aria-live="polite"
+  aria-label="Carregando conteúdo da página"
+  transition:persist="page-loader"
+>
+  <div class="loader-stage">
+    <span class="loader-ring" aria-hidden="true"></span>
+    <span class="loader-letter" aria-hidden="true">
+      S
+    </span>
+  </div>
+  <span class="loader-label">Carregando</span>
+</div>
+
+<noscript>
+  <style>
+    #page-loader {
+      display: none !important;
+    }
+  </style>
+</noscript>
+
+<script is:inline>
+  (() => {
+    if (window.__pageLoaderInit) return;
+    window.__pageLoaderInit = true;
+
+    const MAX_WAIT_MS = 6000;
+    const MIN_INITIAL_MS = 320;
+    const NAV_DELAY_MS = 140;
+
+    const getLoader = () => document.getElementById("page-loader");
+
+    const showLoader = () => {
+      const loader = getLoader();
+      if (!loader) return;
+      loader.classList.remove("is-hidden");
+      document.documentElement.classList.add("is-loading");
+    };
+
+    const hideLoader = () => {
+      const loader = getLoader();
+      if (!loader) return;
+      loader.classList.add("is-hidden");
+      document.documentElement.classList.remove("is-loading");
+    };
+
+    const waitForSingleImage = (img) =>
+      new Promise((resolve) => {
+        // Garante que imagens lazy também sejam carregadas antes de liberar a tela
+        if (img.loading === "lazy") {
+          img.loading = "eager";
+        }
+
+        const finish = () => {
+          if (typeof img.decode === "function") {
+            img
+              .decode()
+              .catch(() => {})
+              .finally(resolve);
+          } else {
+            resolve();
+          }
+        };
+
+        if (img.complete) {
+          finish();
+          return;
+        }
+
+        const onDone = () => {
+          img.removeEventListener("load", onDone);
+          img.removeEventListener("error", onDone);
+          finish();
+        };
+
+        img.addEventListener("load", onDone, { once: true });
+        img.addEventListener("error", onDone, { once: true });
+      });
+
+    const waitForPageAssets = () => {
+      const images = Array.from(document.querySelectorAll("img"));
+      const imagePromises = images.map(waitForSingleImage);
+      const fontsReady = document.fonts
+        ? document.fonts.ready.catch(() => {})
+        : Promise.resolve();
+
+      const allReady = Promise.all([...imagePromises, fontsReady]);
+      const timeout = new Promise((resolve) =>
+        setTimeout(resolve, MAX_WAIT_MS),
+      );
+
+      return Promise.race([allReady, timeout]);
+    };
+
+    // Carga inicial da página (ou F5)
+    document.documentElement.classList.add("is-loading");
+    const initialStart = performance.now();
+
+    const finishInitialLoad = () => {
+      waitForPageAssets().then(() => {
+        const elapsed = performance.now() - initialStart;
+        const remaining = Math.max(0, MIN_INITIAL_MS - elapsed);
+        setTimeout(hideLoader, remaining);
+      });
+    };
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", finishInitialLoad, {
+        once: true,
+      });
+    } else {
+      finishInitialLoad();
+    }
+
+    // Navegação interna com <ClientRouter />: só mostra o loader se houver imagens ainda não em cache
+    let navTimer = null;
+    document.addEventListener("astro:after-swap", () => {
+      clearTimeout(navTimer);
+
+      const pendingImages = Array.from(document.querySelectorAll("img")).filter(
+        (img) => !img.complete,
+      );
+
+      if (!pendingImages.length) {
+        hideLoader();
+        return;
+      }
+
+      let done = false;
+      const delay =
+        document.documentElement.dataset.pageTransition === "fade"
+          ? 0
+          : NAV_DELAY_MS;
+      navTimer = setTimeout(() => {
+        if (!done) showLoader();
+      }, delay);
+
+      waitForPageAssets().then(() => {
+        done = true;
+        clearTimeout(navTimer);
+        hideLoader();
+      });
+    });
+  })();
+</script>
+
+<style>
+  :global(html.is-loading) {
+    overflow: hidden;
+  }
+
+  .page-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.35rem;
+    background-color: var(--color-surface-dark);
+    color: var(--color-text-on-dark);
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .page-loader.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .loader-stage {
+    position: relative;
+    width: clamp(112px, 18vw, 152px);
+    height: clamp(112px, 18vw, 152px);
+    display: grid;
+    place-items: center;
+  }
+
+  .loader-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1.5px solid rgba(250, 247, 242, 0.2);
+    border-top-color: var(--color-amber);
+    animation: loaderSpin 1.6s cubic-bezier(0.45, 0.15, 0.55, 0.85) infinite;
+  }
+
+  .loader-letter {
+    font-family: "Monoton", cursive;
+    font-size: clamp(3.4rem, 7vw, 4.8rem);
+    font-weight: 400;
+    line-height: 1;
+    color: var(--color-text-on-dark);
+    user-select: none;
+    animation: loaderPulse 1.6s ease-in-out infinite;
+  }
+
+  .loader-label {
+    font-family: var(--font-subtitle);
+    font-size: 0.74rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--color-text-muted-on-dark);
+  }
+
+  @keyframes loaderSpin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes loaderPulse {
+    0%,
+    100% {
+      transform: scale(0.92);
+      opacity: 0.65;
+    }
+    50% {
+      transform: scale(1.06);
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .loader-ring,
+    .loader-letter {
+      animation: none;
+    }
+  }
+</style>

@@ -1,0 +1,135 @@
+---
+import { Image } from "astro:assets";
+import fotoSilvia from "../assets/home/Silvia.webp";
+---
+
+<section class="section" id="sobre" aria-labelledby="sobre-title">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Sobre</span>
+      <h2 class="section-title" id="sobre-title">
+        A Pesquisa e a Pesquisadora
+      </h2>
+    </div>
+
+    <div class="sobre-grid">
+      <div class="sobre-photo-wrap">
+        <Image
+          src={fotoSilvia}
+          alt="Retrato de Silvia Regina Matos Pereira da Silva"
+          class="sobre-photo"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+
+      <article class="sobre-card">
+        <h3>Silvia Regina Matos Pereira da Silva</h3>
+        <p>
+          Mestranda em História pela Unicamp. Substitua este trecho por uma mini
+          biografia da pesquisadora — formação acadêmica, atuação docente,
+          linhas de interesse e links relevantes (como Currículo Lattes, ORCID
+          ou e-mail institucional).
+        </p>
+
+        <dl class="meta-list">
+          <div>
+            <dt>Instituição</dt>
+            <dd>Instituto de Filosofia e Ciências Humanas (Unicamp)</dd>
+          </div>
+          <div>
+            <dt>Formação</dt>
+            <dd>Mestranda em História</dd>
+          </div>
+          <div>
+            <dt>Orientador</dt>
+            <dd>John Doe</dd>
+          </div>
+          <div>
+            <dt>Contato</dt>
+            <dd>placeholder@notamail.com</dd>
+          </div>
+        </dl>
+      </article>
+    </div>
+  </div>
+</section>
+<style>
+  #sobre-title {
+    font-family: var(--font-display-alt);
+  }
+
+  .sobre-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  .sobre-photo-wrap {
+    overflow: hidden;
+    border-radius: var(--radius-md);
+  }
+
+  .sobre-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .sobre-card {
+    background-color: var(--color-surface-dark);
+    border: 1px solid var(--color-border-dark);
+    border-top: 3px solid var(--color-amber);
+    border-radius: var(--radius-md);
+    padding: 1.75rem;
+    box-shadow: var(--shadow-md);
+  }
+
+  .sobre-card h3 {
+    font-size: 1.25rem;
+    margin-bottom: 0.9rem;
+    color: var(--color-amber);
+  }
+
+  .sobre-card p {
+    color: var(--color-text-muted-on-dark);
+    font-size: 0.97rem;
+  }
+
+  .sobre-card p:last-of-type {
+    margin-bottom: 0;
+  }
+
+  .meta-list {
+    margin: 1.25rem 0 0;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-border-dark);
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .meta-list div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+  }
+
+  .meta-list dt {
+    font-weight: 600;
+    color: var(--color-text-on-dark);
+  }
+
+  .meta-list dd {
+    margin: 0;
+    color: var(--color-text-muted-on-dark);
+  }
+
+  @media (max-width: 768px) {
+    .sobre-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,508 @@
+/* ==========================================================================
+   Paleta de Cores (Charcoal Blue, Terracotta, Amber Flame + Neutros)
+   ========================================================================== */
+:root {
+  /* Cores principais da paleta */
+  --color-charcoal-blue: #133b4b;
+  --color-charcoal-blue-deep: #0c2732;
+  --color-terracotta: #c3512c;
+  --color-terracotta-hover: #a6401f;
+  --color-amber: #ffb60a;
+
+  /* Neutros (off-white, branco, cinza e preto suave) */
+  --color-bg: #faf7f2;
+  --color-bg-alt: #f1ece4;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #e7e1d7;
+
+  /* Superfícies escuras (Charcoal Blue) */
+  --color-surface-dark: var(--color-charcoal-blue);
+  --color-border-dark: rgba(255, 182, 10, 0.35);
+
+  /* Textos sobre fundo claro */
+  --color-text: #182024;
+  --color-text-muted: #526067;
+  --color-border: #dcd4c8;
+
+  /* Textos sobre fundo escuro */
+  --color-text-on-dark: #faf7f2;
+  --color-text-muted-on-dark: #d2e0e5;
+
+  /* Destaque interativo (Terracotta) */
+  --color-accent: var(--color-terracotta);
+  --color-accent-hover: var(--color-terracotta-hover);
+  --color-accent-contrast: #faf7f2;
+
+  /* Tags / Badges */
+  --color-tag-bg: rgba(255, 182, 10, 0.16);
+  --color-tag-text: var(--color-charcoal-blue);
+
+  --font-display: "Rajdhani", sans-serif;
+  --font-display-alt: "Special Elite", monospace;
+  --font-display-alt2: "Monoton", serif;
+  --font-display-alt3: "Bungee Shade", cursive;
+
+  --font-subtitle: "Chivo", system-ui, sans-serif;
+  --font-body: "Merriweather Sans", system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, sans-serif;
+
+  --radius-sm: 8px;
+  --radius-md: 2px;
+  --radius-lg: 18px;
+  --container-max: 1080px;
+  --header-height: 70px;
+  --shadow-sm: 0 2px 10px rgba(19, 59, 75, 0.06);
+  --shadow-md: 0 10px 28px rgba(19, 59, 75, 0.1);
+}
+
+/* ==========================================================================
+   Reset & Base
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--header-height);
+  background-color: var(--color-bg);
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-body);
+  line-height: 1.68;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+h1,
+h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.15;
+  margin-top: 0;
+  color: var(--color-charcoal-blue);
+}
+
+h3,
+h4 {
+  font-family: var(--font-subtitle);
+  font-weight: 600;
+  line-height: 1.3;
+  margin-top: 0;
+  color: var(--color-charcoal-blue);
+}
+
+p {
+  margin-top: 0;
+}
+
+.container {
+  width: min(100% - 2.5rem, var(--container-max));
+  margin-inline: auto;
+}
+
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 1rem;
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-sm);
+  z-index: 1000;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* ==========================================================================
+   Utilitários de Seção & Botões
+   ========================================================================== */
+.section {
+  padding-block: 5rem;
+}
+
+.section-alt {
+  background-color: var(--color-bg-alt);
+}
+
+.section-header {
+  max-width: 66ch;
+  margin-bottom: 2.5rem;
+}
+
+.eyebrow {
+  display: inline-block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-terracotta);
+  margin-bottom: 0.65rem;
+}
+
+.section-title {
+  font-size: clamp(1.9rem, 3.2vw, 2.5rem);
+  letter-spacing: 0.01em;
+  margin-bottom: 0.75rem;
+}
+
+.section-lead {
+  font-family: var(--font-subtitle);
+  color: var(--color-text-muted);
+  font-size: 1.05rem;
+  line-height: 1.55;
+  margin-bottom: 0;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.35rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.94rem;
+  font-weight: 500;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease,
+    color 0.2s ease, transform 0.15s ease;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn-primary {
+  background-color: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+.btn-primary:hover {
+  background-color: var(--color-accent-hover);
+}
+
+.btn-secondary {
+  background-color: transparent;
+  color: var(--color-charcoal-blue);
+  border-color: var(--color-border);
+}
+
+.btn-secondary:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  background-color: var(--color-surface);
+}
+
+/* ==========================================================================
+   Header
+   ========================================================================== */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: var(--header-height);
+  background-color: color-mix(in srgb, var(--color-bg) 90%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.header-inner {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  min-width: 0;
+}
+
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--color-charcoal-blue);
+}
+
+.brand-sub {
+  font-family: var(--font-subtitle);
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+.nav-list {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nav-list a {
+  font-size: 0.94rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  transition: color 0.2s ease;
+}
+
+.nav-list a:hover {
+  color: var(--color-terracotta);
+}
+
+.menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 1.15rem;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   Footer
+   ========================================================================== */
+.site-footer {
+  border-top: 2px solid var(--color-amber);
+  background-color: var(--color-surface-dark);
+  padding-block: 2.25rem calc(2.25rem + env(safe-area-inset-bottom));
+  color: var(--color-text-muted-on-dark);
+  font-size: 0.9rem;
+}
+
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.footer-meta p {
+  margin: 0;
+}
+
+.footer-meta p:first-child {
+  color: var(--color-text-on-dark);
+  font-weight: 500;
+}
+
+.footer-institution {
+  font-size: 0.84rem;
+  margin-top: 0.2rem;
+}
+
+.back-to-top {
+  font-weight: 500;
+  color: var(--color-amber);
+}
+
+.back-to-top:hover {
+  color: var(--color-text-on-dark);
+  text-decoration: underline;
+}
+
+/* ==========================================================================
+   Responsividade Global
+   ========================================================================== */
+@media (max-width: 768px) {
+  .section {
+    padding-block: 3.5rem;
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+  }
+
+  .site-nav {
+    position: absolute;
+    top: var(--header-height);
+    left: 0;
+    right: 0;
+    background-color: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+    padding: 1rem 1.5rem 1.5rem;
+    display: none;
+  }
+
+  .site-nav.is-open {
+    display: block;
+  }
+
+  .nav-list {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+}
+
+/* ==========================================================================
+   Scroll Snap (ativo apenas na página principal no desktop)
+   ========================================================================== */
+@media (min-width: 769px) {
+  html.snap-page main>.section {
+    scroll-snap-align: start;
+    min-height: calc(100vh - var(--header-height));
+    min-height: calc(100svh - var(--header-height));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  html.snap-page .site-footer {
+    scroll-snap-align: end;
+  }
+}
+
+@media (max-width: 768px) {
+  html.snap-page {
+    scroll-snap-type: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  html.snap-page {
+    scroll-snap-type: none;
+  }
+
+  #home-title {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   Transições entre páginas
+   ========================================================================== */
+
+/* Cortina sólida em Charcoal Blue (mesma cor do loading) para fade entre páginas gerais */
+.page-transition-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background-color: var(--color-surface-dark);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Mantém o scroll lateral de Planos de Aulas e o fade entre páginas limpos */
+main#conteudo {
+  flex: 1 0 auto;
+  overflow-x: clip;
+}
+
+html[data-page-transition]::view-transition-old(root),
+html[data-page-transition]::view-transition-new(root) {
+  animation: none !important;
+}
+
+/* Evita corte da foto enquanto ela expande/encolhe na transição FLIP da galeria */
+html[data-page-transition="galeria-expand"] .detail-figure,
+html[data-page-transition="galeria-collapse"] .galeria-card {
+  overflow: visible !important;
+}
+
+html[data-page-transition="galeria-expand"] .detail-figure {
+  border-color: transparent;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+/* ==========================================================================
+   Home Title Animation
+   ========================================================================== */
+
+#home-title {
+  --title-base: clamp(1.5rem, 4.2vw, 3.25rem);
+  display: block;
+  font-family: "Special Elite", sans-serif;
+  font-size: calc(var(--title-base) * 1.08);
+  font-weight: 400;
+  line-height: calc(var(--title-base) * 1.24);
+  height: calc(var(--title-base) * 2.55);
+  white-space: nowrap;
+  animation: TitleChange 1.5s steps(1, end) infinite;
+}
+
+@keyframes TitleChange {
+
+  0%,
+  100% {
+    font-family: "Special Elite", sans-serif;
+    font-size: calc(var(--title-base) * 1.08);
+    font-weight: 400;
+    letter-spacing: 0.02em;
+  }
+
+  16.66% {
+    font-family: "Bungee Shade", cursive;
+    font-size: calc(var(--title-base) * 0.84);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+
+  33.33% {
+    font-family: "Syncopate", sans-serif;
+    font-size: calc(var(--title-base) * 0.84);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  50% {
+    font-family: "Geostar", sans-serif;
+    font-size: calc(var(--title-base) * 0.72);
+    font-weight: 400;
+    letter-spacing: -0.04em;
+  }
+
+  66.66% {
+    font-family: "Michroma", sans-serif;
+    font-size: calc(var(--title-base) * 0.88);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+
+  83.33% {
+    font-family: "Monoton", cursive;
+    font-size: calc(var(--title-base) * 0.9);
+    font-weight: 400;
+    letter-spacing: 0.02em;
+  }
+}

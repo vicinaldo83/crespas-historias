@@ -1,0 +1,203 @@
+---
+import { Image } from "astro:assets";
+import imgLeft from "../assets/projeto/LeChiskop_left.jpg";
+import imgRight from "../assets/projeto/LeChiskop_right.jpg";
+---
+
+<section
+  class="section section-alt projeto-section"
+  id="projeto"
+  aria-labelledby="projeto-title"
+>
+  <!-- Imagens de fundo encostadas nas laterais -->
+  <div
+    class="projeto-bg-side projeto-bg-side--left"
+    aria-hidden="true"
+    data-projeto-reveal
+  >
+    <Image src={imgLeft} alt="" loading="lazy" decoding="async" />
+  </div>
+
+  <div
+    class="projeto-bg-side projeto-bg-side--right"
+    aria-hidden="true"
+    data-projeto-reveal
+  >
+    <Image src={imgRight} alt="" loading="lazy" decoding="async" />
+  </div>
+
+  <div class="container projeto-container">
+    <div class="section-header projeto-header">
+      <span class="eyebrow">Projeto</span>
+      <h2 class="section-title" id="projeto-title">
+        | Beleza, Aceitação e Volume
+      </h2>
+      <p class="section-lead">
+        Apresentação do recorte historiográfico, dos objetivos acadêmicos e da
+        trajetória de pesquisa.
+      </p>
+    </div>
+
+    <article class="projeto-card">
+      <h3>Projeto a pesquisa</h3>
+      <p>
+        Lorem ipsum dolor sit amet consectetur adipisicing elit. Recusandae
+        voluptates fugit quam voluptatibus, earum sed et placeat! Ipsa, nulla
+        quidem dolorum vitae adipisci autem tempora voluptas cumque, laborum
+        cupiditate incidunt.
+      </p>
+      <p>
+        Lorem ipsum dolor sit amet consectetur adipisicing elit. Nesciunt at
+        error alias eligendi officia similique eaque aperiam aliquid odio quidem
+        voluptatem temporibus, ut praesentium explicabo, amet earum eum id
+        maxime.
+      </p>
+      <p>
+        Lorem ipsum dolor sit amet consectetur adipisicing elit. Recusandae
+        voluptates fugit quam voluptatibus, earum sed et placeat! Ipsa, nulla
+        quidem dolorum vitae adipisci autem tempora voluptas cumque, laborum
+        cupiditate incidunt.
+      </p>
+    </article>
+  </div>
+</section>
+
+<script>
+  declare global {
+    interface Window {
+      __projetoRevealObserver?: IntersectionObserver;
+    }
+  }
+
+  document.addEventListener("astro:page-load", () => {
+    window.__projetoRevealObserver?.disconnect();
+
+    const section = document.getElementById("projeto");
+    const items = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-projeto-reveal]"),
+    );
+    if (!section || !items.length) return;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      items.forEach((el) => el.classList.add("is-visible"));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            items.forEach((el) => el.classList.add("is-visible"));
+          } else if (entry.intersectionRatio === 0) {
+            items.forEach((el) => el.classList.remove("is-visible"));
+          }
+        });
+      },
+      { threshold: [0, 0.2] },
+    );
+
+    observer.observe(section);
+    window.__projetoRevealObserver = observer;
+  });
+</script>
+
+<style>
+  .projeto-section {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .projeto-bg-side {
+    position: absolute;
+    inset-block: 0;
+    width: clamp(220px, 27vw, 430px);
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0;
+    will-change: transform, opacity;
+    transition:
+      opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .projeto-bg-side--left {
+    left: 0;
+    transform: translateX(-80px);
+    transition-delay: 0.08s;
+  }
+
+  .projeto-bg-side--right {
+    right: 0;
+    transform: translateX(80px);
+    transition-delay: 0.08s;
+  }
+
+  .projeto-bg-side.is-visible {
+    opacity: 0.85;
+    transform: translateX(0);
+  }
+
+  .projeto-bg-side img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 20%;
+    display: block;
+  }
+
+  .projeto-container {
+    position: relative;
+    z-index: 1;
+    width: min(100% - 2.5rem, 640px);
+  }
+
+  .projeto-header {
+    margin-bottom: 1.75rem;
+  }
+
+  #projeto-title {
+    font-family: var(--font-display-alt);
+  }
+
+  .projeto-card {
+    padding: 0;
+  }
+
+  .projeto-card h3 {
+    font-size: 1.25rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .projeto-card p {
+    color: var(--color-text-muted);
+    font-size: 0.97rem;
+  }
+
+  .projeto-card p:last-of-type {
+    margin-bottom: 0;
+  }
+
+  @media (max-width: 1120px) {
+    .projeto-bg-side {
+      width: clamp(160px, 24vw, 280px);
+    }
+
+    .projeto-bg-side.is-visible {
+      opacity: 0.45;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .projeto-bg-side {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .projeto-bg-side {
+      opacity: 0.85;
+      transform: none;
+      transition: none;
+    }
+  }
+</style>
